@@ -1,11 +1,11 @@
-const board = document.getElementById("board");
-const statusText = document.getElementById("status");
-const restartBtn = document.getElementById("restart");
+const cells = document.querySelectorAll(".cell");
+const resetBtn = document.getElementById("reset");
 
-let cells = ["", "", "", "", "", "", "", "", ""];
-let currentPlayer = "X";
-let gameOver = false;
-const winPatterns = [
+let board = ["", "", "", "", "", "", "", "", ""];
+const human = "X";
+const ai = "O";
+
+const winCombos = [
   [0, 1, 2],
   [3, 4, 5],
   [6, 7, 8],
@@ -16,69 +16,100 @@ const winPatterns = [
   [2, 4, 6],
 ];
 
-function createBoard() {
-  board.innerHTML = "";
-  cells.forEach((_, index) => {
-    const cell = document.createElement("div");
-    cell.classList.add("cell");
-    cell.dataset.index = index;
-    cell.addEventListener("click", onCellClick);
-    board.appendChild(cell);
-  });
-}
+cells.forEach((cell) => cell.addEventListener("click", handleClick));
 
-createBoard();
+resetBtn.addEventListener("click", resetGame);
 
-function onCellClick(e) {
+function handleClick(e) {
   const index = e.target.dataset.index;
 
-  if (cells[index] !== "" || gameOver) return;
+  if (board[index] !== "") return;
 
-  cells[index] = "X";
-  e.target.textContent = "X";
-  if (checkWinner("X")) return endGame("Ви виграли!");
-  if (isDraw()) return endGame("Нічия!");
+  makeMove(index, human);
 
-  statusText.textContent = "Хід комп'ютера…";
-  setTimeout(computerMove, 500);
+  if (!checkWinner(board, human) && !isTie()) {
+    const bestMove = minimax(board, ai).index;
+    makeMove(bestMove, ai);
+  }
 }
 
-function computerMove() {
-  let emptyCells = cells
-    .map((val, idx) => (val === "" ? idx : null))
-    .filter((v) => v !== null);
-
-  const randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
-
-  cells[randomIndex] = "O";
-
-  const cellElement = document.querySelector(`[data-index="${randomIndex}"]`);
-  cellElement.textContent = "O";
-
-  if (checkWinner("O")) return endGame("Комп'ютер виграв!");
-  if (isDraw()) return endGame("Нічия!");
-
-  statusText.textContent = "Ваш хід (X)";
+function makeMove(index, player) {
+  board[index] = player;
+  cells[index].textContent = player;
 }
 
-function checkWinner(player) {
-  return winPatterns.some((pattern) =>
-    pattern.every((i) => cells[i] === player)
-  );
+function checkWinner(b, player) {
+  return winCombos.some((combo) => combo.every((i) => b[i] === player));
 }
 
-function isDraw() {
-  return cells.every((cell) => cell !== "");
+function emptyIndices(b) {
+  return b.map((v, i) => (v === "" ? i : null)).filter((v) => v !== null);
 }
 
-function endGame(message) {
-  statusText.textContent = message;
-  gameOver = true;
+function isTie() {
+  if (emptyIndices(board).length === 0) {
+    return true;
+  }
+  return false;
 }
 
-restartBtn.addEventListener("click", () => {
-  cells = ["", "", "", "", "", "", "", "", ""];
-  gameOver = false;
-  statusText.textContent = "Ваш хід (X)";
-  createBoard();
-});
+/* ---------- Мінімакс ---------- */
+function minimax(newBoard, player) {
+  const availSpots = emptyIndices(newBoard);
+
+  if (checkWinner(newBoard, human)) {
+    return { score: -10 };
+  }
+  if (checkWinner(newBoard, ai)) {
+    return { score: 10 };
+  }
+  if (availSpots.length === 0) {
+    return { score: 0 };
+  }
+
+  const moves = [];
+
+  for (let i = 0; i < availSpots.length; i++) {
+    const move = {};
+    move.index = availSpots[i];
+
+    newBoard[availSpots[i]] = player;
+
+    if (player === ai) {
+      const result = minimax(newBoard, human);
+      move.score = result.score;
+    } else {
+      const result = minimax(newBoard, ai);
+      move.score = result.score;
+    }
+
+    newBoard[availSpots[i]] = "";
+    moves.push(move);
+  }
+
+  let bestMove;
+  if (player === ai) {
+    let bestScore = -Infinity;
+    moves.forEach((m, i) => {
+      if (m.score > bestScore) {
+        bestScore = m.score;
+        bestMove = i;
+      }
+    });
+  } else {
+    let bestScore = Infinity;
+    moves.forEach((m, i) => {
+      if (m.score < bestScore) {
+        bestScore = m.score;
+        bestMove = i;
+      }
+    });
+  }
+
+  return moves[bestMove];
+}
+
+function resetGame() {
+  board = ["", "", "", "", "", "", "", "", ""];
+  cells.forEach((c) => (c.textContent = ""));
+}

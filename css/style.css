@@ -1,81 +1,60 @@
 body {
-  font-family: "Segoe UI", Arial, sans-serif;
+  font-family: "Segoe UI", sans-serif;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
-  height: 100vh;
-  background: #e9edf1;
+  background: #f4f6f9;
   margin: 0;
-}
-
-.game {
-  text-align: center;
+  padding: 40px 0;
 }
 
 h1 {
-  font-weight: 600;
-  color: #333;
   margin-bottom: 20px;
+  font-size: 32px;
+  color: #333;
 }
 
-.board {
-  width: 330px;
-  height: 330px;
+#game {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-gap: 15px;
-  margin-bottom: 20px;
+  grid-template-columns: repeat(3, 120px);
+  grid-template-rows: repeat(3, 120px);
+  gap: 12px;
 }
 
 .cell {
-  background: #f4f7fb;
+  width: 120px;
+  height: 120px;
+  background: #fff;
   border-radius: 20px;
-  font-size: 60px;
-  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
   display: flex;
   justify-content: center;
   align-items: center;
+  font-size: 64px;
+  color: #333;
   cursor: pointer;
-
-  /* Neumorphism shadow */
-  box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.15),
-    -6px -6px 12px rgba(255, 255, 255, 1);
-
-  transition: background 0.25s, transform 0.15s;
+  transition: 0.2s ease;
 }
 
 .cell:hover {
-  background: #eef2f6;
   transform: scale(1.05);
+  background: #fafafa;
 }
 
-.status {
-  font-size: 20px;
-  font-weight: 600;
-  color: #444;
-  margin-bottom: 15px;
-}
-
-button {
+#reset {
+  margin-top: 25px;
   padding: 12px 25px;
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 18px;
   border: none;
   border-radius: 12px;
+  background: #0078ff;
+  color: #fff;
   cursor: pointer;
-
-  background: #f4f7fb;
-  box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.15),
-    -6px -6px 12px rgba(255, 255, 255, 1);
-
-  transition: transform 0.15s, background 0.25s;
+  box-shadow: 0 4px 10px rgba(0, 120, 255, 0.3);
+  transition: 0.2s;
 }
 
-button:hover {
-  background: #e9edf1;
+#reset:hover {
+  background: #0062d1;
   transform: scale(1.05);
-}
-
-button:active {
-  transform: scale(0.98);
 }
